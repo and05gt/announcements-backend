@@ -19,6 +19,19 @@ export const uploadToCloudinary = async (filePath: string): Promise<string> => {
   }
 };
 
+export const deleteFromCloudinary = async (
+  imageUrl: string | null | undefined,
+): Promise<void> => {
+  if (!imageUrl) return;
+
+  const match = imageUrl.match(/\/upload\/(?:v\d+\/)?(.+)\.[a-zA-Z0-9]+$/);
+  const publicId = match?.[1];
+
+  if (!publicId) return;
+
+  await cloudinary.uploader.destroy(publicId).catch(() => {});
+};
+
 export const upload = multer({
   dest: "uploads/",
 });

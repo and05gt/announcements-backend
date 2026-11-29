@@ -24,7 +24,20 @@ app.use(
 
 app.use(helmet());
 
-app.use(pinoHttp({ logger }));
+app.use(
+  pinoHttp({
+    logger,
+    customLogLevel(_req, res, err) {
+      if (res.statusCode >= 500 || err) {
+        return "error";
+      }
+      if (res.statusCode >= 400) {
+        return "warn";
+      }
+      return "info";
+    },
+  }),
+);
 
 app.use(express.json());
 app.use(cookieParser());
@@ -35,15 +48,27 @@ app.use("/auth", authRouter);
 app.use("/announcements", announcementsRouter);
 
 // 404 Not Found handler - must be after all routes
-app.use((_req: Request, res: Response) => {
+app.use((req: Request, res: Response) => {
+  logger.warn(
+    { method: req.method, url: req.originalUrl, status: 404 },
+    "Route not found",
+  );
   res.status(404).json({ error: "Not found" });
 });
 
 // Error handling middleware
-app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-  logger.error(err);
+app.use((err: any, req: Request, res: Response, _next: NextFunction) => {
+  const context = {
+    method: req.method,
+    url: req.originalUrl,
+    ...(err.code ? { code: err.code } : {}),
+  };
 
   if (err.type === "entity.parse.failed") {
+    logger.warn(
+      { ...context, status: 400 },
+      "Invalid JSON format in request body",
+    );
     return res.status(400).json({
       error: "Validation failed",
       details: {
@@ -53,21 +78,29 @@ app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
   }
 
   if (err.status && err.status >= 400 && err.status < 500) {
+    logger.warn({ ...context, status: err.status }, err.message);
     return res.status(err.status).json({ error: err.message });
   }
 
   if (err.code === "P2025") {
+    logger.warn({ ...context, status: 404 }, "Resource not found");
     return res.status(404).json({ error: "Resource not found" });
   }
 
   if (err.code === "P2002") {
+    logger.warn({ ...context, status: 409 }, "Unique constraint violation");
     return res.status(409).json({ error: "Unique constraint violation" });
   }
 
   if (err.code === "P2003") {
+    logger.warn({ ...context, status: 400 }, "Foreign key constraint failed");
     return res.status(400).json({ error: "Foreign key constraint failed" });
   }
 
+  logger.error(
+    { err, ...context, status: 500 },
+    err.message || "Internal server error",
+  );
   res.status(500).json({ error: "Internal server error" });
 });
 

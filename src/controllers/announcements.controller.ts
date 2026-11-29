@@ -9,7 +9,10 @@ import type {
   UpdateAnnouncement,
   GetAnnouncementsQuery,
 } from "../validators/announcements.validator.ts";
-import { uploadToCloudinary } from "../middleware/upload.ts";
+import {
+  deleteFromCloudinary,
+  uploadToCloudinary,
+} from "../middleware/upload.ts";
 import logger from "../logger.ts";
 
 const PER_PAGE = 10;
@@ -198,9 +201,14 @@ export const updateAnnouncement = async (
       category,
     };
 
-    let imageUrl: string | undefined;
+    let imageUrl = announcement.imageUrl;
     if (req.file) {
-      imageUrl = await uploadToCloudinary(req.file.path);
+      const newImageUrl = await uploadToCloudinary(req.file.path);
+
+      if (announcement.imageUrl) {
+        await deleteFromCloudinary(announcement.imageUrl);
+      }
+      imageUrl = newImageUrl;
 
       logger.info(
         { userId, imageUrl },
@@ -265,6 +273,8 @@ export const deleteAnnouncement = async (
   await prisma.announcement.delete({
     where: { id },
   });
+
+  await deleteFromCloudinary(announcement.imageUrl);
 
   res.status(204).end();
 };

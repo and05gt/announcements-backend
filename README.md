@@ -82,7 +82,7 @@ npm run db:migrate:test
 2. Запустіть модульні та інтеграційні тести:
 
 ```bash
-npm run test
+npm test
 ```
 
 ## Маршрути
@@ -204,7 +204,7 @@ announcements-backend/
 | `npm run prisma:migrate`  | Створення та застосування міграцій               |
 | `npm run prisma:generate` | Генерація Prisma Client                          |
 | `npm run db:migrate:test` | Створення тестової бази та застосування міграцій |
-| `npm run test`            | Запуск тестування (Vitest)                       |
+| `npm test`                | Запуск тестування (Vitest)                       |
 
 ## Документація API
 
