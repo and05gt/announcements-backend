@@ -10,14 +10,11 @@ import type {
 } from "../validators/auth.validator.ts";
 import logger from "../logger.ts";
 
-const ACCESS_TOKEN_LIFETIME = 15 * 60 * 1000;
-const REFRESH_TOKEN_LIFETIME = 7 * 24 * 60 * 60 * 1000;
-
-const createTokens = async (userId: number) => {
+export const createTokens = async (userId: number) => {
   const accessToken = jwt.sign(
     { sub: String(userId) },
     process.env.JWT_SECRET!,
-    { expiresIn: ACCESS_TOKEN_LIFETIME / 1000 },
+    { expiresIn: "15m" },
   );
 
   const refreshToken = jwt.sign(
@@ -34,7 +31,7 @@ const createTokens = async (userId: number) => {
       data: {
         userId,
         token: refreshToken,
-        expiresAt: new Date(Date.now() + REFRESH_TOKEN_LIFETIME),
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
       },
     }),
   ]);
@@ -182,8 +179,6 @@ export const logout = async (req: Request, res: Response) => {
   await prisma.refreshToken.deleteMany({
     where: { userId: Number(req.user!.sub) },
   });
-
-  logger.info({ userId: Number(req.user!.sub) }, "Logged out successfully");
 
   res.status(204).end();
 };

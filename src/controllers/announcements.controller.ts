@@ -202,7 +202,10 @@ export const updateAnnouncement = async (
     if (req.file) {
       imageUrl = await uploadToCloudinary(req.file.path);
 
-      logger.info({ userId, imageUrl }, "Announcement photo uploaded");
+      logger.info(
+        { userId, imageUrl },
+        "Announcement photo uploaded successfully",
+      );
     }
 
     const updated = await prisma.announcement.update({
@@ -230,11 +233,6 @@ export const updateAnnouncement = async (
         },
       },
     });
-
-    logger.info(
-      { userId, announcementId: announcement.id },
-      "Announcement updated",
-    );
 
     res.status(200).json(updated);
   } catch (err) {
@@ -267,11 +265,6 @@ export const deleteAnnouncement = async (
   await prisma.announcement.delete({
     where: { id },
   });
-
-  logger.info(
-    { userId, announcementId: announcement.id },
-    "Announcement deleted successfully",
-  );
 
   res.status(204).end();
 };

@@ -5,9 +5,11 @@
   "main": "index.js",
   "scripts": {
     "start": "tsx app.ts",
-    "dev": "tsx --watch app.ts",
+    "dev": "tsx --watch index.ts",
     "prisma:migrate": "prisma migrate dev",
-    "prisma:generate": "prisma generate"
+    "prisma:generate": "prisma generate",
+    "test": "vitest",
+    "db:migrate:test": "tsx scripts/migrate-test.ts"
   },
   "keywords": [],
   "author": "",
@@ -42,9 +44,12 @@
     "@types/jsonwebtoken": "^9.0.10",
     "@types/multer": "^2.3.0",
     "@types/node": "^25.5.2",
+    "@types/supertest": "^7.2.1",
     "@types/swagger-ui-express": "^4.1.8",
     "prisma": "^7.6.0",
+    "supertest": "^7.3.2",
     "tsx": "^4.21.0",
-    "typescript": "^6.0.2"
+    "typescript": "^6.0.2",
+    "vitest": "^5.1.2"
   }
 }
