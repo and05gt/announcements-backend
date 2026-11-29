@@ -1,6 +1,6 @@
 # REST API Дошки оголошень
 
-REST API для дошки оголошень з JWT-автентифікацією, авторизацією та контролем доступу. Реалізовано в рамках курсового завдання магістратури.
+REST API для дошки оголошень з JWT-автентифікацією, авторизацією, завантаженням зображень у Cloudinary та контролем доступу.
 
 ## Загальний опис
 
@@ -12,17 +12,24 @@ REST API для дошки оголошень з JWT-автентифікаці�
 
 ## Технологічний стек
 
-| Технологія                     | Опис                            |
-| ------------------------------ | ------------------------------- |
-| Node.js                        | Середовище виконання            |
-| Express 5                      | Веб-фреймворк                   |
-| Prisma 7                       | ORM для бази даних (PostgreSQL) |
-| Zod                            | Валідація вхідних даних         |
-| bcrypt                         | Хешування паролів               |
-| jsonwebtoken                   | JWT-автентифікація              |
-| @asteasolutions/zod-to-openapi | Генерація OpenAPI документації  |
-| swagger-ui-express             | Swagger UI                      |
-| dotenv                         | Змінні середовища               |
+| Технологія                     | Опис                               |
+| ------------------------------ | ---------------------------------- |
+| Node.js                        | Середовище виконання               |
+| Express 5                      | Веб-фреймворк                      |
+| Prisma 7                       | ORM для бази даних (PostgreSQL)    |
+| Zod                            | Валідація вхідних даних            |
+| bcrypt                         | Хешування паролів                  |
+| jsonwebtoken                   | JWT-автентифікація                 |
+| @asteasolutions/zod-to-openapi | Генерація OpenAPI документації     |
+| swagger-ui-express             | Swagger UI                         |
+| dotenv                         | Змінні середовища                  |
+| Helmet                         | Встановлює безпечні HTTP-заголовки |
+| CORS                           | Дозволяє лише дозволені джерела    |
+| Rate limiting                  | Обмежує кількість запитів          |
+| pino                           | Логування                          |
+| Multer                         | Тимчасове збереження файлу         |
+| Cloudinary                     | Сервіс для зберігання файлів       |
+| Vitest, Supertest              | Тестування                         |
 
 ## Встановлення
 
@@ -42,10 +49,15 @@ cp .env.example .env
 
 ```env
 DATABASE_URL=postgresql://postgres:password@localhost:5432/announcements?schema=public
+TEST_DATABASE_URL=postgresql://postgres:password@localhost:5432/announcements_test?schema=public
 JWT_SECRET=your-secret-key-at-least-256-bits-long
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_API_SECRET=your_api_secret
+ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000
 ```
 
-4. Застосуйте міграцію:
+4. Застосуйте міграцію для основної бази даних:
 
 ```bash
 npm run prisma:migrate
@@ -55,6 +67,22 @@ npm run prisma:migrate
 
 ```bash
 npm run dev
+```
+
+## Тестування
+
+Тести працюють на ізольованій тестовій базі даних (TEST_DATABASE_URL).
+
+1. Підготуйте тестову базу даних та застосуйте міграції:
+
+```bash
+npm run db:migrate:test
+```
+
+2. Запустіть модульні та інтеграційні тести:
+
+```bash
+npm run test
 ```
 
 ## Маршрути
@@ -106,6 +134,7 @@ npm run dev
 | `description` | рядок, обов'язковий, мінімум 10 символів               |
 | `price`       | число, обов'язкове, > 0                                |
 | `category`    | рядок, обов'язковий: `sale`, `service`, `job`, `other` |
+| `image`       | файл, не обов'язковий                                  |
 
 PATCH використовує ті ж правила валідації, але всі поля опціональні (хоча б одне має бути присутнє).
 
@@ -117,12 +146,15 @@ announcements-backend/
 │   ├── schema.prisma
 │   ├── client.ts
 │   └── migrations/
+├── scripts/
+│   └── migrate-test.ts
 ├── src/
 │   ├── controllers/
 │   │   ├── auth.controller.ts
 │   │   └── announcements.controller.ts
 │   ├── middleware/
 │   │   ├── authenticate.ts
+│   │   ├── upload.ts
 │   │   └── validate.ts
 │   ├── routes/
 │   │   ├── auth.routes.ts
@@ -130,13 +162,25 @@ announcements-backend/
 │   ├── validators/
 │   │   ├── auth.validator.ts
 │   │   └── announcements.validator.ts
+│   ├── logger.ts
 │   └── openapi.ts
+├── tests/
+│   ├── helpers/
+│   │   ├── auth.ts
+│   │   └── db.ts
+│   ├── announcements.mock.test.ts
+│   ├── announcements.test.ts
+│   ├── auth.test.ts
+│   ├── sanity.test.ts
+│   └── setup.ts
+├── uploads/
 ├── app.ts
+├── index.ts
 ├── .env.example
-├── .env
 ├── package.json
 ├── tsconfig.json
 ├── prisma.config.ts
+├── vitest.config.ts
 └── README.md
 ```
 
@@ -153,12 +197,14 @@ announcements-backend/
 
 ## Доступні скрипти
 
-| Команда                   | Опис                                 |
-| ------------------------- | ------------------------------------ |
-| `npm run dev`             | Запуск з hot reload (`node --watch`) |
-| `npm start`               | Запуск у виробничому режимі          |
-| `npm run prisma:migrate`  | Створення та застосування міграцій   |
-| `npm run prisma:generate` | Генерація Prisma Client              |
+| Команда                   | Опис                                             |
+| ------------------------- | ------------------------------------------------ |
+| `npm run dev`             | Запуск з hot reload (`node --watch`)             |
+| `npm start`               | Запуск у виробничому режимі                      |
+| `npm run prisma:migrate`  | Створення та застосування міграцій               |
+| `npm run prisma:generate` | Генерація Prisma Client                          |
+| `npm run db:migrate:test` | Створення тестової бази та застосування міграцій |
+| `npm run test`            | Запуск тестування (Vitest)                       |
 
 ## Документація API
 
@@ -170,7 +216,7 @@ Swagger UI доступний за адресою: http://localhost:3000/api-doc
 
 - `User` — `username` (унікальний), хешований `password`, `email` (унікальний), `name`, `createdAt`
 - `RefreshToken` — `token` (унікальний), зв'язок з `User`
-- `Announcement` — `title`, `description`, `price`, `category`, зв'язок з `User`, `createdAt`, `updatedAt`
+- `Announcement` — `title`, `description`, `price`, `category`, `imageUrl`, зв'язок з `User`, `createdAt`, `updatedAt`
 
 ## Ліцензія
 
