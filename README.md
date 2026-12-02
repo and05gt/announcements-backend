@@ -1,51 +1,51 @@
-# REST API Дошки оголошень
+# Announcements Board REST API
 
-REST API для дошки оголошень з JWT-автентифікацією, авторизацією, завантаженням зображень у Cloudinary та контролем доступу.
+REST API for an announcements board featuring JWT authentication, role-based access control, Cloudinary image uploads, and OpenAPI documentation.
 
-## Загальний опис
+## Overview
 
-Чистий JSON API без рендерингу HTML. Бекенд обслуговує клієнтів (React-застосунки, мобільні додатки тощо) через HTTP-запити.
+A pure JSON API without server-side HTML rendering, designed to serve frontend clients (React web apps, mobile applications, etc.) over HTTP.
 
-Користувачі можуть публікувати, редагувати та видаляти власні оголошення. Анонімні відвідувачі бачать список оголошень і можуть переглядати деталі. Для створення оголошення потрібна реєстрація. Редагувати та видаляти можна лише власні оголошення.
+- **Public Access:** Unauthenticated visitors can browse the paginated list of announcements and view individual listing details.
+- **Authenticated Access:** Registered users can create new announcements and edit or delete only their own listings.
+- **Authentication Flow:** JWT-based authentication using short-lived access tokens (`15 minutes`) and long-lived refresh tokens (`7 days`) with refresh token rotation.
 
-Автентифікація — JWT з refresh токенами. Access token: 15 хвилин, refresh token: 7 днів. Token rotation для refresh токенів.
+## Tech Stack
 
-## Технологічний стек
+| Technology                         | Description                                 |
+| :--------------------------------- | :------------------------------------------ |
+| **Node.js**                        | JavaScript runtime environment              |
+| **Express 5**                      | Web framework                               |
+| **Prisma 7**                       | Database ORM (PostgreSQL)                   |
+| **Zod**                            | Request schema validation                   |
+| **bcrypt**                         | Password hashing                            |
+| **jsonwebtoken**                   | JWT generation and verification             |
+| **@asteasolutions/zod-to-openapi** | OpenAPI specification generator             |
+| **swagger-ui-express**             | Interactive Swagger UI documentation        |
+| **dotenv**                         | Environment variable management             |
+| **Helmet**                         | HTTP security headers                       |
+| **CORS**                           | Cross-Origin Resource Sharing configuration |
+| **express-rate-limit**             | Request rate limiting                       |
+| **Pino**                           | Structured JSON logging                     |
+| **Multer**                         | Multipart/form-data file handling           |
+| **Cloudinary**                     | Cloud media storage                         |
+| **Vitest & Supertest**             | Unit and integration testing                |
 
-| Технологія                     | Опис                               |
-| ------------------------------ | ---------------------------------- |
-| Node.js                        | Середовище виконання               |
-| Express 5                      | Веб-фреймворк                      |
-| Prisma 7                       | ORM для бази даних (PostgreSQL)    |
-| Zod                            | Валідація вхідних даних            |
-| bcrypt                         | Хешування паролів                  |
-| jsonwebtoken                   | JWT-автентифікація                 |
-| @asteasolutions/zod-to-openapi | Генерація OpenAPI документації     |
-| swagger-ui-express             | Swagger UI                         |
-| dotenv                         | Змінні середовища                  |
-| Helmet                         | Встановлює безпечні HTTP-заголовки |
-| CORS                           | Дозволяє лише дозволені джерела    |
-| Rate limiting                  | Обмежує кількість запитів          |
-| pino                           | Логування                          |
-| Multer                         | Тимчасове збереження файлу         |
-| Cloudinary                     | Сервіс для зберігання файлів       |
-| Vitest, Supertest              | Тестування                         |
+## Getting Started
 
-## Встановлення
-
-1. Встановіть залежності:
+1. Install dependencies:
 
 ```bash
 npm install
 ```
 
-2. Створіть файл конфігурації:
+2. Create the environment configuration file:
 
 ```bash
 cp .env.example .env
 ```
 
-3. Налаштуйте `.env`:
+3. Configure `.env` variables:
 
 ```env
 DATABASE_URL=postgresql://postgres:password@localhost:5432/announcements?schema=public
@@ -57,88 +57,88 @@ CLOUDINARY_API_SECRET=your_api_secret
 ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000
 ```
 
-4. Застосуйте міграцію для основної бази даних:
+4. Apply database migrations:
 
 ```bash
 npm run prisma:migrate
 ```
 
-5. Запустіть проект:
+5. Start the development server:
 
 ```bash
 npm run dev
 ```
 
-## Тестування
+## Testing
 
-Тести працюють на ізольованій тестовій базі даних (TEST_DATABASE_URL).
+Tests run against an isolated test database defined by `TEST_DATABASE_URL`.
 
-1. Підготуйте тестову базу даних та застосуйте міграції:
+1. Prepare the test database and apply migrations:
 
 ```bash
 npm run db:migrate:test
 ```
 
-2. Запустіть модульні та інтеграційні тести:
+2. Run unit and integration tests:
 
 ```bash
 npm test
 ```
 
-## Маршрути
+## API Endpoints
 
 ### Auth
 
-| Метод | Шлях             | Опис                          | Auth |
-| ----- | ---------------- | ----------------------------- | ---- |
-| POST  | `/auth/register` | Реєстрація користувача        | Ні   |
-| POST  | `/auth/login`    | Вхід користувача              | Ні   |
-| POST  | `/auth/refresh`  | Оновлення токенів             | Ні   |
-| POST  | `/auth/logout`   | Вихід                         | Так  |
-| GET   | `/auth/me`       | Профіль поточного користувача | Так  |
+| Method | Endpoint         | Description                                     | Auth |
+| ------ | ---------------- | ----------------------------------------------- | ---- |
+| POST   | `/auth/register` | Register a new user                             | No   |
+| POST   | `/auth/login`    | Log in and receive tokens                       | No   |
+| POST   | `/auth/refresh`  | Rotate refresh token and issue new access token | No   |
+| POST   | `/auth/logout`   | Invalidate refresh token and log out            | Yes  |
+| GET    | `/auth/me`       | Get current authenticated user profile          | Yes  |
 
-### Оголошення
+### Announcements
 
-| Метод  | Шлях                 | Опис                                      | Auth |
-| ------ | -------------------- | ----------------------------------------- | ---- |
-| GET    | `/announcements`     | Список з пагінацією, пошуком, сортуванням | Ні   |
-| GET    | `/announcements/:id` | Деталі оголошення                         | Ні   |
-| POST   | `/announcements`     | Створення оголошення                      | Так  |
-| PATCH  | `/announcements/:id` | Часткове оновлення (власне)               | Так  |
-| DELETE | `/announcements/:id` | Видалення (власне)                        | Так  |
+| Method | Endpoint             | Description                                          | Auth |
+| ------ | -------------------- | ---------------------------------------------------- | ---- |
+| GET    | `/announcements`     | List announcements (paginated, searchable, sortable) | No   |
+| GET    | `/announcements/:id` | Get announcement details                             | No   |
+| POST   | `/announcements`     | Create a new announcement                            | Yes  |
+| PATCH  | `/announcements/:id` | Partially update own announcement                    | Yes  |
+| DELETE | `/announcements/:id` | Delete own announcement                              | Yes  |
 
-## Параметри запитів
+## Request Parameters & Validation
 
 ### GET /announcements
 
-| Параметр | Тип   | Опис                                            |
-| -------- | ----- | ----------------------------------------------- |
-| `search` | query | Пошук по назві (нечутливий до регістру)         |
-| `sort`   | query | `newest` (за замовчуванням) або `oldest`        |
-| `page`   | query | Номер сторінки (число > 0), 10 записів/сторінка |
+| Parameter | Type  | Description                                |
+| --------- | ----- | ------------------------------------------ |
+| `search`  | query | Case-insensitive search by title           |
+| `sort`    | query | Sort order: `newest` (default) or `oldest` |
+| `page`    | query | Page number (> 0), 10 items per page       |
 
 ### POST /auth/register
 
-| Поле       | Вимоги                                  |
-| ---------- | --------------------------------------- |
-| `username` | рядок, обов'язковий, 3–30 символів      |
-| `email`    | email, обов'язковий                     |
-| `password` | рядок, обов'язковий, мінімум 6 символів |
-| `name`     | рядок, обов'язковий, мінімум 2 символи  |
+| Field      | Validation Rules                       |
+| ---------- | -------------------------------------- |
+| `username` | string, required, 3–30 characters      |
+| `email`    | email, required                        |
+| `password` | string, required, minimum 6 characters |
+| `name`     | string, required, minimum 2 characters |
 
 ### POST /announcements
 
-| Поле          | Вимоги                                                 |
-| ------------- | ------------------------------------------------------ |
-| `title`       | рядок, обов'язковий, 5–50 символів                     |
-| `description` | рядок, обов'язковий, мінімум 10 символів               |
-| `price`       | число, обов'язкове, > 0                                |
-| `category`    | рядок, обов'язковий: `sale`, `service`, `job`, `other` |
-| `image`       | файл, не обов'язковий                                  |
+| Field         | Validation Rules                                     |
+| ------------- | ---------------------------------------------------- |
+| `title`       | string, required, 5–50 characters                    |
+| `description` | string, required, minimum 10 characters              |
+| `price`       | number, required, greater than 0                     |
+| `category`    | string, required (`sale`, `service`, `job`, `other`) |
+| `image`       | file, optional                                       |
 
-PATCH використовує ті ж правила валідації, але всі поля опціональні (хоча б одне має бути присутнє).
+PATCH uses the same validation rules, except all fields are optional (at least one field must be provided).
 
-## Структура проекту
+## Project Structure
 
 ```
 announcements-backend/
@@ -184,40 +184,40 @@ announcements-backend/
 └── README.md
 ```
 
-## Бойлерплейт
+## Boilerplate Setup
 
-Мінімальний стартовий набір:
+Initial project configuration includes:
 
-- `package.json` з усіма залежностями
-- `tsconfig.json` з налаштуваннями TypeScript
-- `src/openapi.ts` з ініціалізованим registry та `bearerAuth`
-- `prisma/client.ts` з ініціалізованим Prisma Client (PostgreSQL через `@prisma/adapter-pg`)
-- `prisma.config.ts` з конфігурацією Prisma
-- `.env.example` з шаблоном змінних середовища
+- `package.json` with core dependencies and scripts
+- `tsconfig.json` with strict TypeScript compiler options
+- `src/openapi.ts` with initialized OpenAPI registry and `bearerAuth` security scheme
+- `prisma/client.ts` with Prisma Client configured via `@prisma/adapter-pg`
+- `prisma.config.ts` with Prisma environment setup
+- `.env.example` template for required environment variables
 
-## Доступні скрипти
+## Available Scripts
 
-| Команда                   | Опис                                             |
-| ------------------------- | ------------------------------------------------ |
-| `npm run dev`             | Запуск з hot reload (`node --watch`)             |
-| `npm start`               | Запуск у виробничому режимі                      |
-| `npm run prisma:migrate`  | Створення та застосування міграцій               |
-| `npm run prisma:generate` | Генерація Prisma Client                          |
-| `npm run db:migrate:test` | Створення тестової бази та застосування міграцій |
-| `npm test`                | Запуск тестування (Vitest)                       |
+| Command                   | Description                                               |
+| ------------------------- | --------------------------------------------------------- |
+| `npm run dev`             | Start development server with hot reload (`node --watch`) |
+| `npm start`               | Start production server                                   |
+| `npm run prisma:migrate`  | Create and apply database migrations                      |
+| `npm run prisma:generate` | Generate Prisma Client                                    |
+| `npm run db:migrate:test` | Create test database and apply migrations                 |
+| `npm test`                | Run test suite with Vitest                                |
 
-## Документація API
+## API Documentation
 
-Swagger UI доступний за адресою: http://localhost:3000/api-docs
+Interactive Swagger UI documentation is available at: http://localhost:3000/api-docs
 
 ## Prisma schema
 
-Три моделі: `User`, `RefreshToken`, `Announcement`.
+The database consists of three models: `User`, `RefreshToken`, `Announcement`.
 
-- `User` — `username` (унікальний), хешований `password`, `email` (унікальний), `name`, `createdAt`
-- `RefreshToken` — `token` (унікальний), зв'язок з `User`
-- `Announcement` — `title`, `description`, `price`, `category`, `imageUrl`, зв'язок з `User`, `createdAt`, `updatedAt`
+- `User` — `username` (unique), hashed `password`, `email` (unique), `name`, `createdAt`
+- `RefreshToken` — `token` (unique), relation to `User`
+- `Announcement` — `title`, `description`, `price`, `category`, `imageUrl`, relation to `User`, `createdAt`, `updatedAt`
 
-## Ліцензія
+## License
 
 ISC

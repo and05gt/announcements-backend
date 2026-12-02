@@ -21,9 +21,9 @@ export function generateOpenApiDocument() {
   return generator.generateDocument({
     openapi: "3.0.0",
     info: {
-      title: "Bulletin board API",
+      title: "Announcements board API",
       version: "1.0.0",
-      description: "REST API for a bulletin board",
+      description: "REST API for an announcements board",
     },
     servers: [{ url: "http://localhost:3000" }],
   });
