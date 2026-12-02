@@ -2,7 +2,7 @@ import "dotenv/config";
 import express from "express";
 import type { NextFunction, Request, Response } from "express";
 import cors from "cors";
-import helmetImport from "helmet";
+import * as helmet from "helmet";
 import { pinoHttp } from "pino-http";
 import swaggerUi from "swagger-ui-express";
 import cookieParser from "cookie-parser";
@@ -22,11 +22,10 @@ app.use(
   }),
 );
 
-const helmet =
-  typeof helmetImport === "function"
-    ? helmetImport
-    : (helmetImport as { default: typeof helmetImport }).default;
-app.use(helmet());
+const helmetMiddleware =
+  (helmet as unknown as { default?: () => any }).default ??
+  (helmet as unknown as () => any);
+app.use(helmetMiddleware());
 
 app.use(
   pinoHttp({
