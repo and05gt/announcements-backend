@@ -3,9 +3,9 @@ import request from "supertest";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { v2 as cloudinary } from "cloudinary";
-import { createAuthUser } from "./helpers/auth.ts";
-import app from "../app.ts";
-import prisma from "../prisma/client.ts";
+import { createAuthUser } from "./helpers/auth.js";
+import app from "../app.js";
+import prisma from "../prisma/client.js";
 
 vi.mock("cloudinary", () => ({
   v2: {

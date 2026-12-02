@@ -1,19 +1,19 @@
 import fs from "node:fs/promises";
 import type { Request, Response } from "express";
 import createHttpError from "http-errors";
-import prisma from "../../prisma/client.ts";
-import type { Prisma } from "../../generated/prisma/client.ts";
+import prisma from "../../prisma/client.js";
+import type { Prisma } from "../../generated/prisma/client.js";
 import type {
   AnnouncementParams,
   CreateAnnouncement,
   UpdateAnnouncement,
   GetAnnouncementsQuery,
-} from "../validators/announcements.validator.ts";
+} from "../validators/announcements.validator.js";
 import {
   deleteFromCloudinary,
   uploadToCloudinary,
-} from "../middleware/upload.ts";
-import logger from "../logger.ts";
+} from "../middleware/upload.js";
+import logger from "../logger.js";
 
 const PER_PAGE = 10;
 

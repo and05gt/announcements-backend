@@ -2,9 +2,9 @@ import { describe, it, expect, beforeEach } from "vitest";
 import request from "supertest";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
-import app from "../app.ts";
-import prisma from "../prisma/client.ts";
-import { createTokens } from "../src/controllers/auth.controller.ts";
+import app from "../app.js";
+import prisma from "../prisma/client.js";
+import { createTokens } from "../src/controllers/auth.controller.js";
 
 describe("Auth API", () => {
   describe("Unit tests", () => {

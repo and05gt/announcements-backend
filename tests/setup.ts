@@ -1,6 +1,6 @@
 import { vi, beforeEach, afterAll } from "vitest";
-import { cleanDatabase } from "./helpers/db.ts";
-import prisma from "../prisma/client.ts";
+import { cleanDatabase } from "./helpers/db.js";
+import prisma from "../prisma/client.js";
 
 if (!process.env.DATABASE_URL?.includes("test")) {
   throw new Error(

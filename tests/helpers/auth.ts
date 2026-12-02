@@ -1,5 +1,5 @@
-import prisma from "../../prisma/client.ts";
-import { createTokens } from "../../src/controllers/auth.controller.ts";
+import prisma from "../../prisma/client.js";
+import { createTokens } from "../../src/controllers/auth.controller.js";
 
 export const createAuthUser = async (
   overrides: Partial<{

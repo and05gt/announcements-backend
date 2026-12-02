@@ -2,13 +2,13 @@ import type { Request, Response } from "express";
 import createHttpError from "http-errors";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import prisma from "../../prisma/client.ts";
+import prisma from "../../prisma/client.js";
 import type {
   RegisterBody,
   LoginBody,
   RefreshTokenBody,
-} from "../validators/auth.validator.ts";
-import logger from "../logger.ts";
+} from "../validators/auth.validator.js";
+import logger from "../logger.js";
 
 export const createTokens = async (userId: number) => {
   const accessToken = jwt.sign(

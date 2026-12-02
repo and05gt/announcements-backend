@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import request from "supertest";
-import prisma from "../prisma/client.ts";
-import { createAuthUser } from "./helpers/auth.ts";
-import app from "../app.ts";
+import prisma from "../prisma/client.js";
+import { createAuthUser } from "./helpers/auth.js";
+import app from "../app.js";
 
 describe("Announcements API", () => {
   describe("POST /announcements", () => {

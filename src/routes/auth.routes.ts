@@ -6,15 +6,15 @@ import {
   getMe,
   refresh,
   register,
-} from "../controllers/auth.controller.ts";
-import authenticate from "../middleware/authenticate.ts";
-import { validateBody } from "../middleware/validate.ts";
+} from "../controllers/auth.controller.js";
+import authenticate from "../middleware/authenticate.js";
+import { validateBody } from "../middleware/validate.js";
 import {
   RegisterSchema,
   LoginSchema,
   RefreshTokenBodySchema,
-} from "../validators/auth.validator.ts";
-import { resolveDefault } from "../utils/resolve-default.ts";
+} from "../validators/auth.validator.js";
+import { resolveDefault } from "../utils/resolve-default.js";
 
 const router = Router();
 

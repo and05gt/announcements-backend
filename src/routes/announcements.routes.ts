@@ -1,24 +1,24 @@
 import { Router, type RequestHandler } from "express";
-import authenticate from "../middleware/authenticate.ts";
+import authenticate from "../middleware/authenticate.js";
 import {
   validateQuery,
   validateParams,
   validateBody,
-} from "../middleware/validate.ts";
+} from "../middleware/validate.js";
 import {
   AnnouncementParamsSchema,
   CreateAnnouncementSchema,
   GetAnnouncementsQuerySchema,
   UpdateAnnouncementSchema,
-} from "../validators/announcements.validator.ts";
-import { upload } from "../middleware/upload.ts";
+} from "../validators/announcements.validator.js";
+import { upload } from "../middleware/upload.js";
 import {
   getAllAnnouncements,
   getAnnouncementById,
   createAnnouncement,
   updateAnnouncement,
   deleteAnnouncement,
-} from "../controllers/announcements.controller.ts";
+} from "../controllers/announcements.controller.js";
 
 const router = Router();
 

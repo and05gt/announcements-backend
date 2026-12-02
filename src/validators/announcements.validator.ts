@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { registry } from "../openapi.ts";
+import { registry } from "../openapi.js";
 
 export const AnnouncementParamsSchema = registry.register(
   "AnnouncementParams",
