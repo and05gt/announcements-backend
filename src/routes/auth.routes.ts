@@ -1,5 +1,5 @@
 import { Router } from "express";
-import rateLimit from "express-rate-limit";
+import rateLimitImport from "express-rate-limit";
 import {
   login,
   logout,
@@ -14,9 +14,11 @@ import {
   LoginSchema,
   RefreshTokenBodySchema,
 } from "../validators/auth.validator.ts";
+import { resolveDefault } from "../utils/resolve-default.ts";
 
 const router = Router();
 
+const rateLimit = resolveDefault(rateLimitImport);
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,

@@ -2,7 +2,7 @@ import "dotenv/config";
 import express from "express";
 import type { NextFunction, Request, Response } from "express";
 import cors from "cors";
-import * as helmet from "helmet";
+import helmet from "helmet";
 import { pinoHttp } from "pino-http";
 import swaggerUi from "swagger-ui-express";
 import cookieParser from "cookie-parser";
@@ -11,6 +11,7 @@ import authRouter from "./src/routes/auth.routes.ts";
 import announcementsRouter from "./src/routes/announcements.routes.ts";
 
 import { generateOpenApiDocument } from "./src/openapi.ts";
+import { resolveDefault } from "./src/utils/resolve-default.ts";
 
 const app = express();
 
@@ -22,10 +23,8 @@ app.use(
   }),
 );
 
-const helmetMiddleware =
-  (helmet as unknown as { default?: () => any }).default ??
-  (helmet as unknown as () => any);
-app.use(helmetMiddleware());
+const helmetFn = resolveDefault(helmet);
+app.use(helmetFn());
 
 app.use(
   pinoHttp({
