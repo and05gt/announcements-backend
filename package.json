@@ -4,6 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "postinstall": "prisma generate",
+    "build": "prisma generate",
     "start": "tsx app.ts",
     "dev": "tsx --watch index.ts",
     "prisma:migrate": "prisma migrate dev",
