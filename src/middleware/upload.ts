@@ -1,4 +1,5 @@
 import fs from "node:fs/promises";
+import os from "node:os";
 import { v2 as cloudinary } from "cloudinary";
 import multer from "multer";
 
@@ -7,6 +8,8 @@ cloudinary.config({
   api_key: process.env.CLOUDINARY_API_KEY,
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
+
+export const UPLOAD_DIR = process.env.VERCEL ? os.tmpdir() : "uploads/";
 
 export const uploadToCloudinary = async (filePath: string): Promise<string> => {
   try {
@@ -33,5 +36,5 @@ export const deleteFromCloudinary = async (
 };
 
 export const upload = multer({
-  dest: "uploads/",
+  dest: UPLOAD_DIR,
 });
