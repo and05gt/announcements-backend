@@ -25,6 +25,11 @@ export function generateOpenApiDocument() {
       version: "1.0.0",
       description: "REST API for an announcements board",
     },
-    servers: [{ url: "http://localhost:3000" }],
+    servers: [
+      {
+        url: "/",
+        description: "Current server",
+      },
+    ],
   });
 }

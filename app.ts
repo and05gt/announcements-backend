@@ -15,6 +15,8 @@ import { resolveDefault } from "./src/utils/resolve-default.js";
 
 const app = express();
 
+app.set("trust proxy", 1);
+
 const allowedOrigins = process.env.ALLOWED_ORIGINS?.split(",") || [];
 app.use(
   cors({
@@ -24,7 +26,17 @@ app.use(
 );
 
 const helmetFn = resolveDefault(helmet);
-app.use(helmetFn());
+const defaultHelmet = helmetFn();
+const swaggerHelmet = helmetFn({
+  contentSecurityPolicy: false,
+});
+
+app.use((req, res, next) => {
+  if (req.path.startsWith("/api-docs")) {
+    return swaggerHelmet(req, res, next);
+  }
+  return defaultHelmet(req, res, next);
+});
 
 app.use(
   pinoHttp({
@@ -43,8 +55,21 @@ app.use(
 
 app.use(express.json());
 app.use(cookieParser());
+
+const SWAGGER_CDN_BASE =
+  "https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.17.14";
 const openApiDocument = generateOpenApiDocument();
-app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(openApiDocument));
+app.use(
+  "/api-docs",
+  swaggerUi.serve,
+  swaggerUi.setup(openApiDocument, {
+    customCssUrl: `${SWAGGER_CDN_BASE}/swagger-ui.min.css`,
+    customJs: [
+      `${SWAGGER_CDN_BASE}/swagger-ui-bundle.min.js`,
+      `${SWAGGER_CDN_BASE}/swagger-ui-standalone-preset.min.js`,
+    ],
+  }),
+);
 
 app.use("/auth", authRouter);
 app.use("/announcements", announcementsRouter);
